@@ -49,7 +49,8 @@ MAX_ARCHIVE_BYTES = 80 * 1024 * 1024
 logger = logging.getLogger(__name__)
 load_dotenv(ROOT / ".env")
 PG_PASSWORD = os.getenv("TALENTSYNC_DB_PASSWORD", "")
-USE_POSTGRES = bool(PG_PASSWORD)
+DATABASE_URL = os.getenv("TALENTSYNC_DATABASE_URL") or os.getenv("DATABASE_URL", "")
+USE_POSTGRES = bool(DATABASE_URL or PG_PASSWORD)
 
 SKILL_TERMS = {
     "Python", "Java", "JavaScript", "TypeScript", "C", "C++", "C#", "Go", "Rust", "Kotlin",
@@ -98,9 +99,17 @@ except OSError:
     NLP = spacy.blank("en")
 
 app = FastAPI(title="TalentSync AI Local API", version="1.0.0")
+
+
+def configured_cors_origins(value: str | None = None) -> list[str]:
+    configured = os.getenv("TALENTSYNC_CORS_ORIGINS", "") if value is None else value
+    origins = [origin.strip().rstrip("/") for origin in configured.split(",") if origin.strip()]
+    return origins or ["http://localhost:3000", "http://127.0.0.1:3000"]
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=configured_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -126,14 +135,17 @@ class PostgresCursor:
 
 class PostgresConnection:
     def __init__(self) -> None:
-        self.connection = psycopg.connect(
-            host=os.getenv("TALENTSYNC_DB_HOST", "localhost"),
-            port=int(os.getenv("TALENTSYNC_DB_PORT", "5432")),
-            dbname=os.getenv("TALENTSYNC_DB_NAME", "talentsync"),
-            user=os.getenv("TALENTSYNC_DB_USER", "postgres"),
-            password=PG_PASSWORD,
-            row_factory=dict_row,
-        )
+        if DATABASE_URL:
+            self.connection = psycopg.connect(DATABASE_URL, row_factory=dict_row)
+        else:
+            self.connection = psycopg.connect(
+                host=os.getenv("TALENTSYNC_DB_HOST", "localhost"),
+                port=int(os.getenv("TALENTSYNC_DB_PORT", "5432")),
+                dbname=os.getenv("TALENTSYNC_DB_NAME", "talentsync"),
+                user=os.getenv("TALENTSYNC_DB_USER", "postgres"),
+                password=PG_PASSWORD,
+                row_factory=dict_row,
+            )
 
     def __enter__(self) -> PostgresConnection:
         return self

@@ -58,6 +58,18 @@ SQLite is the default so a new local checkout can start immediately. PostgreSQL 
 
 The starter uses one database with candidate/recruiter records isolated by authenticated account, role checks, and owner-scoped queries. It does not create separate databases per role.
 
+## Deploy frontend and backend
+
+The development proxy in Vite only runs locally. For production, either serve the frontend and API on one origin with a reverse proxy for `/api`, or configure the frontend to call the separately hosted API:
+
+- Set `VITE_API_BASE_URL` in the frontend **build** environment to the backend origin, for example `https://your-api.example.com` (do not append `/api`). Leave it unset when `/api` is reverse-proxied on the same origin.
+- Set `TALENTSYNC_CORS_ORIGINS` in the backend environment to the exact comma-separated frontend origins, for example `https://your-app.example.com,https://www.your-app.example.com`. Do not include paths or a trailing slash.
+- Configure a persistent PostgreSQL database for the backend. Most platforms provide `DATABASE_URL`; TalentSync uses it automatically. Alternatively, set the `TALENTSYNC_DB_*` variables. Do not rely on the default SQLite file on an ephemeral deployment filesystem: users, passwords, and sessions would be lost when the service restarts or redeploys.
+- Install Python dependencies from `requirements.txt` and start the API with `python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT` (use the platform's port variable syntax where needed). Build the frontend with `npm run build` and publish `dist`.
+- Set backend secrets only in the hosting provider's environment settings. Never commit database credentials or `.env`.
+
+The frontend stores its bearer token in browser local storage and sends it in the `Authorization` header. Registration and login both depend on the API being reachable and the backend using the same persistent database across deploys. After setting deployment environment variables, rebuild/redeploy the frontend and restart/redeploy the backend.
+
 ## What is included
 
 - Public candidate resume-analysis and job-matching workflows, plus recruiter CSV screening without requiring applicant accounts.

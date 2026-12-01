@@ -30,6 +30,43 @@ def register(client: TestClient, role: str, email: str) -> str:
     return response.json()["token"]
 
 
+def test_authentication_register_login_and_session_round_trip(client: TestClient):
+    registered = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Auth Candidate",
+            "email": "auth@example.test",
+            "password": "secure-test-password",
+            "role": "candidate",
+        },
+    )
+    assert registered.status_code == 200
+    assert client.get(
+        "/api/auth/me",
+        headers={"Authorization": f"Bearer {registered.json()['token']}"},
+    ).json()["email"] == "auth@example.test"
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": "AUTH@example.test", "password": "secure-test-password"},
+    )
+    assert login.status_code == 200
+    token = login.json()["token"]
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"}).status_code == 200
+    assert client.post("/api/auth/logout", headers={"Authorization": f"Bearer {token}"}).json() == {"ok": True}
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
+
+
+def test_deployment_cors_origins_accept_multiple_frontend_origins():
+    assert main.configured_cors_origins(
+        " https://talentsync.example ,https://www.talentsync.example/ "
+    ) == ["https://talentsync.example", "https://www.talentsync.example"]
+    assert main.configured_cors_origins("") == [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
+
+
 def test_resume_analysis_is_derived_from_submitted_text():
     detailed = (
         "PROFESSIONAL SUMMARY\nPython developer\n\nSKILLS\nPython, SQL, React\n\n"

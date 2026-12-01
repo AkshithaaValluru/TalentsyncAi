@@ -72,6 +72,8 @@ type Page = 'landing' | 'auth' | 'candidate-workflow' | 'recruiter-workflow' | '
 const TOKEN_KEY = 'talentsync-session';
 const GUEST_DRAFT_KEY = 'talentsync-guest-resume';
 const THEME_KEY = 'talentsync-theme';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') ?? '';
+const apiUrl = (path: string) => `${API_BASE_URL}${path}`;
 const templateText = (name: string) => {
   return [
     'YOUR NAME',
@@ -110,7 +112,7 @@ async function api<T>(url: string, options: RequestInit = {}): Promise<T> {
   if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  const response = await fetch(url, { ...options, headers });
+  const response = await fetch(apiUrl(url), { ...options, headers });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const detail = payload.detail;
@@ -127,14 +129,14 @@ function apiWithProgress<T>(
 ): Promise<T> {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
-    request.open('POST', url);
+    request.open('POST', apiUrl(url));
     const token = localStorage.getItem(TOKEN_KEY);
     if (token) request.setRequestHeader('Authorization', `Bearer ${token}`);
     request.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
     };
     request.upload.onload = onUploadComplete;
-    request.onerror = () => reject(new Error('Could not reach the local screening service. Check that the backend is running.'));
+    request.onerror = () => reject(new Error('Could not reach the TalentSync API. Check the API URL and deployment status.'));
     request.onabort = () => reject(new Error('Upload was cancelled.'));
     request.onload = () => {
       let payload: Record<string, any> = {};
@@ -2018,7 +2020,7 @@ function BulkResumeUpload({
       const headers = new Headers();
       const token = localStorage.getItem(TOKEN_KEY);
       if (token) headers.set('Authorization', `Bearer ${token}`);
-      const response = await fetch(`/api/candidates/${candidate.id}/resume`, { headers });
+      const response = await fetch(apiUrl(`/api/candidates/${candidate.id}/resume`), { headers });
       if (!response.ok) {
         const payload = await response.json().catch(() => ({}));
         throw new Error(payload.detail || 'Original resume could not be downloaded.');
