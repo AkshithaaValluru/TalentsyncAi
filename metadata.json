@@ -1,0 +1,5 @@
+{
+  "name": "TalentSync AI",
+  "description": "An intelligent resume-job matching platform leveraging Gemini NLP to provide explainable hiring insights, skill gap analysis, and candidate ranking for both job seekers and HR professionals.",
+  "requestFramePermissions": []
+}
