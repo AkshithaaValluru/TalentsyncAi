@@ -20,6 +20,7 @@ python -m pip install -r requirements.txt
 npm install
 npm run dev
 ```
+```
 
 Open [http://localhost:3000](http://localhost:3000). The FastAPI service runs at [http://127.0.0.1:8000](http://127.0.0.1:8000), with interactive API docs at `/docs`.
 
@@ -28,9 +29,9 @@ The app uses spaCy's built-in English tokenizer and scikit-learn TF-IDF by defau
 ```powershell
 python -m spacy download en_core_web_sm
 ```
-
+```
 No external model service is called. No API key is needed.
-
+```
 ### Resume extraction and OCR
 
 PDF extraction uses PyMuPDF on every page and preserves line breaks. DOCX extraction includes paragraphs, tables, headers, and footers. Uploaded text is shown in a preview before the app saves or analyzes it; short resumes are allowed, while empty/unreadable files are rejected with a specific explanation.
@@ -47,7 +48,7 @@ Use the required-skills field to define the role's skill coverage. Review the ex
 
 Candidate accounts can delete saved resumes and match-history results from the dashboard or resume workspace. Recruiters can delete individual candidate records or saved roles from their dashboard; deleting a role also deletes its associated candidate records. Delete actions ask for confirmation and are restricted to the owning account.
 
-## PostgreSQL
+```## PostgreSQL
 
 SQLite is the default so a new local checkout can start immediately. PostgreSQL is enabled when `TALENTSYNC_DB_PASSWORD` is set in the process environment or in a local `.env` file:
 
@@ -69,6 +70,7 @@ The development proxy in Vite only runs locally. For production, either serve th
 - Set backend secrets only in the hosting provider's environment settings. Never commit database credentials or `.env`.
 
 The frontend stores its bearer token in browser local storage and sends it in the `Authorization` header. Registration and login both depend on the API being reachable and the backend using the same persistent database across deploys. After setting deployment environment variables, rebuild/redeploy the frontend and restart/redeploy the backend.
+```
 
 ## What is included
 
@@ -91,7 +93,7 @@ The frontend stores its bearer token in browser local storage and sends it in th
 - Skill overlap/gap reporting and a locally generated learning roadmap.
 - Recruiter role creation, CSV candidate import, validation, ranking, shortlist, comparison, and export.
 - Role-scoped records in PostgreSQL when configured, otherwise SQLite at `data/talentsync_local.sqlite`.
-
+```
 ## Optional local model training
 
 The application works without training a model: TF-IDF cosine similarity and detected-skill overlap are the default, clearly labeled baseline. A reproducible local training pipeline is included for development and evaluation:
@@ -100,7 +102,7 @@ The application works without training a model: TF-IDF cosine similarity and det
 python -m ml.training.prepare_dataset
 python -m ml.training.train_model
 ```
-
+```
 This generates `data/synthetic_matching_development.csv`, a model at `ml/models/synthetic_relevance_model.joblib`, and an evaluation report at `ml/evaluation/synthetic_model_report.json`. All training labels are generated from a toy formula. Reported metrics only measure how well the regressor reproduces those synthetic labels; they are not evidence of real-world job relevance, candidate quality, or hiring outcomes. Do not use the resulting model for automated hiring decisions. The app explicitly identifies this model as synthetic-only when it is present.
 
 ## Data and score limitations
