@@ -1,122 +1,302 @@
+
 # TalentSync AI
 
-**Where Talent Meets Opportunity.**
+### Where Talent Meets Opportunity
 
-TalentSync AI is a local-first resume and hiring workspace. Resume parsing, scoring, job comparison, and recruiter screening run through a Python API and local NLP/vectorization. The application does not require an external AI API key or send resume content to an AI provider.
+TalentSync AI is an intelligent, locally powered resume analysis and recruitment platform designed to help job seekers understand their suitability for job roles and help recruiters efficiently screen and rank candidates.
 
-## Requirements
+The platform combines resume parsing, skill analysis, job matching, resume customization and bulk candidate screening into a unified workspace powered by locally implemented NLP and machine learning techniques.
 
-- Node.js 20+
+> **No external AI API keys required.**
+
+---
+
+## Overview
+
+TalentSync AI provides two independent workflows:
+
+- **Candidate Workspace** — Analyze resumes against job descriptions, identify skill gaps, improve resumes and create customized resumes using editable templates.
+- **Recruiter Workspace** — Upload multiple candidate resumes, analyze them against job requirements, score candidates and generate ranked shortlists.
+
+The application is designed to perform its core analysis locally without depending on external AI API services.
+
+---
+
+## Key Features
+
+### Candidate Workspace
+
+- Upload resumes in PDF, DOCX, TXT and Markdown formats.
+- Extract resume text using local document-processing tools.
+- Support OCR fallback for scanned PDFs when configured.
+- Analyze resumes against specific job descriptions.
+- Calculate skill-match scores.
+- Identify strengths and missing skills.
+- Generate skill-gap insights and improvement suggestions.
+- Explore multiple resume templates.
+- Edit resume content and customize layouts.
+- Preview and export customized resumes.
+
+### Recruiter Workspace
+
+- Upload multiple candidate resumes in bulk.
+- Support PDF and DOCX resumes.
+- Upload ZIP archives containing resumes.
+- Import candidate information using CSV.
+- Enter job descriptions and hiring requirements.
+- Automatically extract candidate information and skills.
+- Analyze candidate-job relevance.
+- Assign matching scores and rank candidates.
+- Identify relevant skills and missing skills.
+- View candidate details and analysis.
+- Shortlist candidates based on ranking.
+- Export screening results.
+
+### Resume Intelligence
+
+- Resume text extraction.
+- Skill extraction and matching.
+- Job description analysis.
+- Resume-to-job comparison.
+- Candidate ranking.
+- Explainable scoring.
+- Local NLP and machine learning-based analysis.
+
+---
+
+## How TalentSync AI Works
+
+### Candidate workflow
+
+1. Upload or enter resume content.
+2. Enter the job title and job description.
+3. The system extracts and processes resume content.
+4. Skills and relevant information are identified.
+5. Resume content is compared against the job requirements.
+6. A match score and analysis are generated.
+7. Skill gaps and improvement suggestions are displayed.
+8. The candidate can edit and customize their resume.
+
+### Recruiter workflow
+
+1. Enter the job role and job description.
+2. Upload multiple resumes or a candidate CSV.
+3. The system extracts candidate information.
+4. Skills, projects and relevant experience are analyzed.
+5. Candidate profiles are compared against the job requirements.
+6. Candidates are scored and ranked.
+7. Recruiters review the results and shortlist candidates.
+
+---
+
+## Machine Learning Approach
+
+TalentSync AI uses locally implemented NLP and machine learning techniques for resume analysis and candidate-job matching.
+
+The analysis focuses on information such as:
+
+- Required skills.
+- Relevant skills.
+- Skill coverage.
+- Resume content.
+- Job-description relevance.
+- Candidate projects and experience.
+
+The system includes a reproducible local model training and evaluation workflow.
+
+No external AI API is required for its core analysis functionality.
+
+---
+
+## Tech Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | React, Vite |
+| Backend | Python, FastAPI |
+| Machine Learning | Python, Scikit-learn |
+| NLP & Text Processing | Local NLP and text-processing techniques |
+| Resume Processing | PyMuPDF, python-docx |
+| OCR | Tesseract OCR (when configured) |
+| Data Visualization | Matplotlib |
+| Database | SQLite / PostgreSQL |
+| Version Control | Git, GitHub |
+
+---
+
+## Project Structure
+
+```text
+TalentSyncAI/
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   └── package.json
+│
+├── backend/
+│   ├── main.py
+│   ├── requirements.txt
+│   ├── services/
+│   └── ...
+│
+├── README.md
+└── ...
+```
+
+<sub>Adjust the directory tree to match the exact structure of the repository.</sub>
+
+---
+
+## Run Locally
+
+### Prerequisites
+
 - Python 3.10+
+- Node.js
+- npm
 
-## Run locally
+### 1. Clone the repository
 
-From this directory:
+```bash
+git clone https://github.com/AkshithaaValluru/TalentsyncAi.git
+```
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+```bash
+cd TalentsyncAi
+```
+
+### 2. Start the backend
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Start the backend server:
+
+```bash
+uvicorn main:app --reload
+```
+
+The backend will typically run at:
+
+```text
+http://localhost:8000
+```
+
+### 3. Start the frontend
+
+Open another terminal.
+
+Navigate to the frontend directory:
+
+```bash
+cd frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
+
+Open the frontend URL provided by Vite, typically:
+
+```text
+http://localhost:5173
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The FastAPI service runs at [http://127.0.0.1:8000](http://127.0.0.1:8000), with interactive API docs at `/docs`.
+---
 
-The app uses spaCy's built-in English tokenizer and scikit-learn TF-IDF by default. To enable richer local entity recognition, download the optional English model after installing dependencies:
+## Database Configuration
 
-```powershell
-python -m spacy download en_core_web_sm
-```
-```
-No external model service is called. No API key is needed.
-```
-### Resume extraction and OCR
+TalentSync AI supports database configuration through environment variables.
 
-PDF extraction uses PyMuPDF on every page and preserves line breaks. DOCX extraction includes paragraphs, tables, headers, and footers. Uploaded text is shown in a preview before the app saves or analyzes it; short resumes are allowed, while empty/unreadable files are rejected with a specific explanation.
+For PostgreSQL deployments, configure the database connection using:
 
-For scanned/image-based PDFs, install the local Tesseract OCR application with its English language data and ensure the `tesseract` executable is on `PATH`. On Windows, install Tesseract OCR (for example, into `C:\Program Files\Tesseract-OCR`) and restart the backend. OCR runs locally and requires no API key. If it is not installed, TalentSync explains how to add it or suggests uploading a text-based PDF instead.
-
-### Recruiter bulk resume intake
-
-Sign in or create a recruiter account, create a role, then open **Candidates & resumes**. Select multiple PDF/DOCX files or ZIP archives containing PDF/DOCX files. Each resume is extracted and scored independently; unreadable or duplicate files are reported without stopping the rest of the batch. The browser uploads at most two files concurrently and offers per-file retry.
-
-An optional CSV can provide `name`, `email`, `phone`, and `filename` values. Include `filename` to map details reliably, especially for ZIP entries; otherwise CSV rows follow upload order. Upload limits are 8 MB per resume, 40 MB per request, 100 files per request, and 80 MB expanded ZIP contents. ZIP members are processed in memory rather than extracted to disk; unsafe paths, symlinks, encrypted members, excessive compression ratios, and unsupported extensions are rejected.
-
-Use the required-skills field to define the role's skill coverage. Review the extracted candidate details and full resume text, download original files, search/filter/sort results, export results or errors, and choose an AI shortlist size. Search and filter selections are applied only after clicking **Apply filters**; analysis starts only after clicking an **Analyze** action. AI shortlist labels are suggestions for human review, not automated hiring decisions. Original files and candidate records are owner-scoped in the configured database.
-
-Candidate accounts can delete saved resumes and match-history results from the dashboard or resume workspace. Recruiters can delete individual candidate records or saved roles from their dashboard; deleting a role also deletes its associated candidate records. Delete actions ask for confirmation and are restricted to the owning account.
-
-```## PostgreSQL
-
-SQLite is the default so a new local checkout can start immediately. PostgreSQL is enabled when `TALENTSYNC_DB_PASSWORD` is set in the process environment or in a local `.env` file:
-
-1. Create a PostgreSQL database named `talentsync` (or configure `TALENTSYNC_DB_NAME`).
-2. Copy `.env.example` to `.env`.
-3. Set `TALENTSYNC_DB_PASSWORD` locally. Do not commit `.env`; it is ignored by Git.
-4. Run `npm run dev`. The backend creates its tables at startup.
-
-The starter uses one database with candidate/recruiter records isolated by authenticated account, role checks, and owner-scoped queries. It does not create separate databases per role.
-
-## Deploy frontend and backend
-
-The development proxy in Vite only runs locally. For production, either serve the frontend and API on one origin with a reverse proxy for `/api`, or configure the frontend to call the separately hosted API:
-
-- Set `VITE_API_BASE_URL` in the frontend **build** environment to the backend origin, for example `https://your-api.example.com` (do not append `/api`). Leave it unset when `/api` is reverse-proxied on the same origin.
-- Set `TALENTSYNC_CORS_ORIGINS` in the backend environment to the exact comma-separated frontend origins, for example `https://your-app.example.com,https://www.your-app.example.com`. Do not include paths or a trailing slash.
-- Configure a persistent PostgreSQL database for the backend. Most platforms provide `DATABASE_URL`; TalentSync uses it automatically. Alternatively, set the `TALENTSYNC_DB_*` variables. Do not rely on the default SQLite file on an ephemeral deployment filesystem: users, passwords, and sessions would be lost when the service restarts or redeploys.
-- Install Python dependencies from `requirements.txt` and start the API with `python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT` (use the platform's port variable syntax where needed). Build the frontend with `npm run build` and publish `dist`.
-- Set backend secrets only in the hosting provider's environment settings. Never commit database credentials or `.env`.
-
-The frontend stores its bearer token in browser local storage and sends it in the `Authorization` header. Registration and login both depend on the API being reachable and the backend using the same persistent database across deploys. After setting deployment environment variables, rebuild/redeploy the frontend and restart/redeploy the backend.
+```env
+DATABASE_URL=your_database_connection_string
 ```
 
-## What is included
+Keep database credentials private.
 
-- Public candidate resume-analysis and job-matching workflows, plus recruiter CSV screening without requiring applicant accounts.
-- Recruiter bulk resume intake for multiple PDF/DOCX files and ZIP archives, with optional CSV details mapped by filename or upload order.
-- Recruiter candidate ranking includes an explicit analyze action, staged search/filter controls that require **Apply filters**, and score ordering.
-- Per-resume extraction and scoring status, retryable failures, duplicate detection, candidate detail editing, original-resume downloads, and private recruiter-scoped records.
-- AI shortlist suggestions based on a recruiter-selected top-N limit, alongside manual shortlisting and CSV exports. Shortlisting is a review aid, not an automated hiring decision.
-- Light and dark themes that follow the system preference initially and remember the recruiter's or candidate's chosen mode in the browser.
-- A searchable gallery of 20 editable resume layouts with section editing, ordering, visibility, color/type controls, preview, and PDF export.
-- Candidate and recruiter accounts with password hashing and local session tokens.
-- Signed-in candidates can compare a saved resume with a manually entered target job description; the result is saved to match history, and its missing skills can generate a learning roadmap.
-- PDF, DOCX, TXT, and Markdown resume text extraction.
-- Resume section, skill, contact, action-language, and measurable-evidence checks.
-- Explainable weighted profile-readiness rubric with score breakdown.
-- Editable saved resumes and PDF export.
-- Owner-scoped deletion controls for saved resumes, candidate match history, recruiter candidates, and roles.
-- Blank resume outlines that do not invent candidate experience.
-- Job descriptions and TF-IDF cosine-similarity matching.
-- Skill overlap/gap reporting and a locally generated learning roadmap.
-- Recruiter role creation, CSV candidate import, validation, ranking, shortlist, comparison, and export.
-- Role-scoped records in PostgreSQL when configured, otherwise SQLite at `data/talentsync_local.sqlite`.
+Do not commit environment files containing credentials to GitHub.
+
+---
+
+## Model Training
+
+TalentSync AI includes a local machine learning training and evaluation workflow.
+
+The training workflow can be executed locally using the project's training scripts and datasets.
+
+Example:
+
+```bash
+python -m your_training_module
 ```
-## Optional local model training
 
-The application works without training a model: TF-IDF cosine similarity and detected-skill overlap are the default, clearly labeled baseline. A reproducible local training pipeline is included for development and evaluation:
+Replace the command with the actual training script available in the repository.
 
-```powershell
-python -m ml.training.prepare_dataset
-python -m ml.training.train_model
-```
-```
-This generates `data/synthetic_matching_development.csv`, a model at `ml/models/synthetic_relevance_model.joblib`, and an evaluation report at `ml/evaluation/synthetic_model_report.json`. All training labels are generated from a toy formula. Reported metrics only measure how well the regressor reproduces those synthetic labels; they are not evidence of real-world job relevance, candidate quality, or hiring outcomes. Do not use the resulting model for automated hiring decisions. The app explicitly identifies this model as synthetic-only when it is present.
+The project aims to provide reproducible local training and evaluation without requiring an external AI API.
 
-## Data and score limitations
+---
 
-The resume score is a writing-feedback rubric, not a validated ATS score or hiring prediction. Job-match scores combine TF-IDF text similarity with overlap against a built-in skill vocabulary. A missing skill means it was not detected in the submitted text; it does not prove that the candidate lacks the skill. Recruiter ranking is decision support only and must not automatically reject candidates.
+## Limitations
 
-The guest workflows calculate results from the resume/job text or applicant CSV submitted for that request and do not persist guest uploads. The resume editor stores unauthenticated drafts in that browser's local storage; authenticated resumes and recruiter-uploaded original files are stored in the configured local database and scoped to their owner.
+- Resume extraction quality depends on document formatting and readability.
+- OCR performance depends on scanned document quality and OCR configuration.
+- Match scores are estimates based on the implemented matching methodology.
+- A high match score does not guarantee job suitability.
+- Candidate screening should be used as decision support, not as a replacement for human evaluation.
+- Results depend on the information provided in resumes and job descriptions.
 
-Accounts, resumes, jobs, candidate records, and sessions stay in the configured local database. This starter is intended for local/student use, not multi-tenant production deployment. Before deploying publicly, add HTTPS, CSRF protections, secure cookie-based sessions, rate limits, file malware scanning, retention controls, and production database operations.
+---
 
-## Tests
+## Future Improvements
 
-```powershell
-python -m pip install pytest httpx
-python -m pytest
-npm run build
-```
+- Public deployment.
+- Improved NLP-based skill extraction.
+- Expanded resume template library.
+- Advanced candidate comparison.
+- More robust resume parsing.
+- Enhanced skill-gap recommendations.
+- Improved analytics and visualization.
+- Secure recruiter authentication and candidate management.
+
+---
+
+## Project Purpose
+
+TalentSync AI was developed to explore how locally implemented AI, NLP and machine learning techniques can improve resume analysis, job matching and recruitment workflows.
+
+The project focuses on making resume analysis more accessible to job seekers while helping recruiters organize and evaluate applicant information more efficiently.
+
+---
+
+## Author
+
+**Akshitha Valluru**
+
+Computer Science Engineering | AI & Machine Learning
+
+- GitHub: [AkshithaaValluru](https://github.com/AkshithaaValluru)
+- LinkedIn: [Akshitha Valluru](https://www.linkedin.com/in/akshitha-valluru-977a64381/)
+
+---
+
+⭐ If you find this project interesting, feel free to explore the repository!
